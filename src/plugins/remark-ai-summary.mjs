@@ -69,6 +69,7 @@ export function remarkAiSummary() {
 			if (cached) {
 				frontmatter.aiSummary = cached;
 				addNewArticle(articleName, md5, cached);
+				console.log(`[AI 摘要] ${title}: 命中缓存`);
 				return;
 			}
 		}
@@ -80,6 +81,7 @@ export function remarkAiSummary() {
 				if (rechecked) {
 					frontmatter.aiSummary = rechecked;
 					addNewArticle(articleName, md5, rechecked);
+					console.log(`[AI 摘要] ${title}: 命中缓存`);
 					return;
 				}
 			}
@@ -90,6 +92,7 @@ export function remarkAiSummary() {
 				const summary = await fetchSummary(title, rawMarkdown, images, systemPrompt);
 				frontmatter.aiSummary = summary;
 				addNewArticle(articleName, md5, summary);
+				console.log(`[AI 摘要] ${title}: 摘要成功`);
 			} catch (error) {
 				warnOnce(title, error);
 			}

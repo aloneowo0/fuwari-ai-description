@@ -7,7 +7,7 @@ import path from "node:path";
 const AI_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const PROMPT_VERSION = "gemma4-v1";
 const CACHE_PATH = path.join(process.cwd(), "markdown.json");
-const PROMPT_PATH = path.join(process.cwd(), "提示词.md");
+const PROMPT_PATH = path.join(process.cwd(), "prompt.md");
 const MAX_CONCURRENT = 1;
 const REQUEST_TIMEOUT_MS = 120000;
 const MAX_IMAGES_PER_ARTICLE = 4;

@@ -56,7 +56,7 @@ fuwari-AI/
 ├── scripts/
 │   ├── fetch-ai-cache.mjs       # 构建前：自动发现域名并拉取旧缓存
 │   └── write-ai-cache.mjs       # 构建后：写回 dist/ 供下次构建使用
-└── 提示词.md                    # Gemma 4 系统提示词（摘要格式与字数约束）
+└── prompt.md                    # Gemma 4 系统提示词（摘要格式与字数约束）
 ```
 
 ## 快速开始
@@ -66,7 +66,7 @@ fuwari-AI/
 ```sh
 cp -r fuwari-AI/src/plugins/remark-ai-summary.mjs  your-blog/src/plugins/
 cp -r fuwari-AI/scripts/                          your-blog/scripts/
-cp fuwari-AI/提示词.md                             your-blog/
+cp fuwari-AI/prompt.md                             your-blog/
 ```
 
 ### 2. 注册插件
@@ -177,7 +177,7 @@ markdown.json
 
 ### 提示词
 
-编辑 `提示词.md` 自定义摘要风格。当前提示词要求：
+编辑 `prompt.md` 自定义摘要风格。当前提示词要求：
 - 50-120 字中文摘要
 - 格式：`"文章讲述了" + 核心内容 + 总结性陈述`
 - 第三人称，客观，保留关键数据与术语

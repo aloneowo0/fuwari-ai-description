@@ -31,6 +31,8 @@ let systemPromptPromise;
 let activeRequests = 0;
 const waitingResolvers = [];
 const warnedPosts = new Set();
+let promptChanged = false;
+let promptChecked = false;
 
 export function remarkAiSummary() {
 	return async (tree, file) => {
@@ -51,20 +53,35 @@ export function remarkAiSummary() {
 
 		oldCache ??= await readCache();
 
-		const cached = findInCache(oldCache, articleName, md5);
-		if (cached) {
-			frontmatter.aiSummary = cached;
-			addNewArticle(articleName, md5, cached);
-			return;
+		/* 提示词 MD5 变化时跳过缓存复用，所有文章重新生成 */
+		if (!promptChecked) {
+			promptChecked = true;
+			const currentPrompt = getPromptInfo();
+			const cachedPrompt = oldCache.prompt;
+			promptChanged = !cachedPrompt || cachedPrompt.md5 !== currentPrompt.md5;
+			if (promptChanged) {
+				console.log("[AI 摘要] 提示词已变更，跳过缓存复用，全部重新生成");
+			}
+		}
+
+		if (!promptChanged) {
+			const cached = findInCache(oldCache, articleName, md5);
+			if (cached) {
+				frontmatter.aiSummary = cached;
+				addNewArticle(articleName, md5, cached);
+				return;
+			}
 		}
 
 		await withConcurrency(async () => {
-			oldCache ??= await readCache();
-			const rechecked = findInCache(oldCache, articleName, md5);
-			if (rechecked) {
-				frontmatter.aiSummary = rechecked;
-				addNewArticle(articleName, md5, rechecked);
-				return;
+			if (!promptChanged) {
+				oldCache ??= await readCache();
+				const rechecked = findInCache(oldCache, articleName, md5);
+				if (rechecked) {
+					frontmatter.aiSummary = rechecked;
+					addNewArticle(articleName, md5, rechecked);
+					return;
+				}
 			}
 
 			try {
@@ -103,8 +120,10 @@ async function readCache() {
 		const raw = await readFile(CACHE_PATH, "utf8");
 		const parsed = JSON.parse(raw);
 		const articles = Array.isArray(parsed?.articles) ? parsed.articles : [];
+		const prompt = parsed?.prompt && typeof parsed.prompt === "object" ? parsed.prompt : undefined;
 
 		return {
+			prompt,
 			articles: articles.filter(
 				(entry) =>
 					typeof entry?.name === "string" &&

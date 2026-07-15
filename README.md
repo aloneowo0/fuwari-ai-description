@@ -147,6 +147,10 @@ markdown.json
 
 ```json
 {
+  "prompt": {
+    "name": "prompt.md",
+    "md5": "d41d8cd98f00b204e9800998ecf8427e"
+  },
   "articles": [
     {
       "name": "posts/your-article.md",
@@ -157,9 +161,11 @@ markdown.json
 }
 ```
 
-- `name`：文章相对路径（相对于 `src/content/`）
-- `md5`：原始 Markdown 文件内容 + `PROMPT_VERSION` 的 MD5 哈希
-- `description`：AI 生成的摘要文本
+- `prompt.name`：提示词文件名
+- `prompt.md5`：提示词内容的 MD5 哈希，可用于判断提示词是否变更
+- `articles[].name`：文章相对路径（相对于 `src/content/`）
+- `articles[].md5`：原始 Markdown 文件内容 + `PROMPT_VERSION` 的 MD5 哈希
+- `articles[].description`：AI 生成的摘要文本
 
 ### 插件参数
 

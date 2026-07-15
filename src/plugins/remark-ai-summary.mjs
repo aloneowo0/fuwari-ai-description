@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { execSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { lstat, readFile, realpath, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -125,7 +125,7 @@ function findInCache(cache, name, md5) {
 function addNewArticle(name, md5, description) {
 	newArticles.push({ name, md5, description });
 	/* 每次新增后立即写缓存，避免进程退出时 beforeExit 不触发 */
-	const data = `${JSON.stringify({ articles: newArticles }, null, "\t")}\n`;
+	const data = `${JSON.stringify({ prompt: getPromptInfo(), articles: newArticles }, null, "\t")}\n`;
 	writeFile(CACHE_PATH, data).catch(() => {});
 }
 
@@ -135,6 +135,16 @@ async function getSystemPrompt() {
 		() => "请用中文为这篇文章生成 50 到 120 个字的简洁摘要，突出主题、关键内容和阅读价值。只输出摘要正文，不要添加标题、前缀或项目符号。",
 	);
 	return systemPromptPromise;
+}
+
+let cachedPromptInfo;
+
+function getPromptInfo() {
+	if (cachedPromptInfo) return cachedPromptInfo;
+	const name = path.basename(PROMPT_PATH);
+	const raw = readFileSync(PROMPT_PATH, "utf8");
+	cachedPromptInfo = { name, md5: createHash("md5").update(raw).digest("hex") };
+	return cachedPromptInfo;
 }
 
 /* 图片收集 */
